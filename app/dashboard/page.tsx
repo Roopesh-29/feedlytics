@@ -1,4 +1,9 @@
+
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 import {
   MessageSquare,
@@ -14,28 +19,60 @@ import { RatingChart } from "@/components/RatingChart";
 import { FeedbackTable } from "@/components/FeedbackTable";
 
 import { DashboardService } from "@/services/dashboard";
+import { AuthService } from "@/services/auth";
 import type { DashboardResponse } from "@/types/dashboard";
 
-export default async function DashboardPage() {
-  let dashboard: DashboardResponse;
+export default function DashboardPage() {
+  const router = useRouter();
 
-  try {
-    dashboard = await DashboardService.getDashboard();
-  } catch {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center px-4">
-        <div className="text-center">
-          <h2 className="text-2xl font-bold">
-            Unable to Load Analytics
-          </h2>
+  const [dashboard, setDashboard] =
+    useState<DashboardResponse | null>(null);
 
-          <p className="mt-2 text-muted-foreground">
-            Please try again later.
-          </p>
-        </div>
-      </div>
-    );
-  }
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    const loadDashboard = async () => {
+      try {
+        setLoading(true);
+        setError(false);
+
+        // First check whether the user is authenticated
+        const user = await AuthService.getCurrentUser();
+
+        if (!user) {
+          router.replace("/auth");
+          return;
+        }
+
+        // Fetch analytics only after authentication
+        const data = await DashboardService.getDashboard();
+
+        setDashboard(data);
+      } catch (err) {
+        console.error("Dashboard loading failed:", err);
+        setError(true);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadDashboard();
+  }, [router]);
+
+  if (loading) {
+  return (
+    <div className="flex min-h-[60vh] items-center justify-center">
+      <p className="text-muted-foreground">
+        Checking authentication...
+      </p>
+    </div>
+  );
+}
+
+  if (error || !dashboard) {
+  return null;
+}
 
   const hasFeedback = dashboard.feedback.length > 0;
 
@@ -107,9 +144,7 @@ export default async function DashboardPage() {
 
       <div className="mb-8">
         <RatingChart
-          distribution={
-            dashboard.ratingDistribution ?? {}
-          }
+          distribution={dashboard.ratingDistribution ?? {}}
         />
       </div>
 
@@ -122,8 +157,7 @@ export default async function DashboardPage() {
           </h3>
 
           <p className="mt-2 text-muted-foreground">
-            Feedback submissions will appear here once users
-            start sharing their thoughts.
+            Feedback submissions will appear here once users start sharing their thoughts.
           </p>
         </div>
       )}

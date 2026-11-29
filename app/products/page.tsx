@@ -34,7 +34,6 @@ export default function ProductsPage() {
       try {
         const data =
           await ProductService.getProducts();
-
         setProducts(
           data.filter(
             (product) =>

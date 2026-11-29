@@ -11,40 +11,39 @@ const TOKEN_KEY =
   "feedlytics_token";
 
 export class AuthService {
-  static async login(
-    data: LoginRequest
-  ): Promise<AuthUser> {
-    const response =
-      await fetch(
-        `${API_URL}/auth/login`,
-        {
-          method: "POST",
-
-          headers: {
-            "Content-Type":
-              "application/json",
-          },
-
-          body: JSON.stringify(data),
-        }
-      );
-
-    if (!response.ok) {
-      throw new Error(
-        "Invalid email or password."
-      );
+  
+static async login(
+  data: LoginRequest
+): Promise<AuthUser> {
+  const response = await fetch(
+    `${API_URL}/auth/login`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
     }
+  );
 
-    const result =
-      await response.json();
+  const result = await response.json();
 
-    localStorage.setItem(
-      TOKEN_KEY,
-      result.token
+  if (!response.ok) {
+    throw new Error(
+      result.message || "Login failed."
     );
-
-    return result.user;
   }
+
+  if (!result.token) {
+    throw new Error("Login response did not contain a token.");
+  }
+
+  localStorage.setItem(TOKEN_KEY, result.token);
+
+  console.log("Login successful. Token saved:", !!localStorage.getItem(TOKEN_KEY));
+
+  return result.user;
+}
 
   static async register(
     data: RegisterRequest

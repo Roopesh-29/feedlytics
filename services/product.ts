@@ -23,6 +23,21 @@ export class ProductService {
     return response.json();
   }
 
+  static async getMyProducts(): Promise<Product[]> {
+  const response = await apiFetch(
+    "/products/my-products",
+    {
+      cache: "no-store",
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch your products.");
+  }
+
+  return response.json();
+}
+
   static async getProductBySlug(
     slug: string
   ): Promise<Product | null> {

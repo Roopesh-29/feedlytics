@@ -9,6 +9,13 @@ out
 build
 
 # env
+# environment variables
+.env
+.env.*
+!.env.example
+
+# dependencies
+node_modules/
 .env.local
 .env.*.local
 

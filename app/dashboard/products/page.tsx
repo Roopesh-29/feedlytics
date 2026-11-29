@@ -87,9 +87,9 @@ export default function ProductsPage() {
       setLoading(true);
 
       const data =
-        await ProductService.getProducts();
+  await ProductService.getMyProducts();
 
-      setProducts(data);
+setProducts(data);
     } catch {
       toast({
         title:
