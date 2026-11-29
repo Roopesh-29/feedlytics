@@ -27,15 +27,15 @@ import {
 } from "@/services/product-feedback";
 
 interface Props {
-  params: {
+  params: Promise<{
     slug: string;
-  };
+  }>;
 }
 
 export default async function ProductPage({
   params,
 }: Props) {
-  const { slug } = params;
+  const { slug } = await params;
 
   let product: Product | null = null;
 
