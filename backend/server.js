@@ -7,8 +7,13 @@ const connectDB = require("./config/db");
 
 const app = express();
 
+const allowedOrigins = [
+  "http://localhost:8000",
+  "https://feedlytics-fwqx4axnk-roopesh-29s-projects.vercel.app"
+];
+
 app.use(cors({
-  origin: "http://localhost:8000"
+  origin: allowedOrigins
 }));
 
 app.use(express.json());
