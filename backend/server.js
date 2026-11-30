@@ -9,6 +9,7 @@ const app = express();
 
 const allowedOrigins = [
   "http://localhost:8000",
+  "https://feedlytics-eta.vercel.app",
   "https://feedlytics-fwqx4axnk-roopesh-29s-projects.vercel.app"
 ];
 
